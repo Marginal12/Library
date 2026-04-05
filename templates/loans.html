@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Выдачи{% endblock %}
+{% block content %}
+<section class="table-panel">
+    <h1>{{ 'Журнал выдач' if current_user.role == 'admin' else 'Мои выдачи' }}</h1>
+    <table>
+        <thead>
+            <tr>
+                <th>Книга</th>
+                {% if current_user.role == 'admin' %}<th>Читатель</th>{% endif %}
+                <th>Дата выдачи</th>
+                <th>Дата возврата</th>
+                <th>Статус</th>
+                <th>Действие</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for loan in loans %}
+                <tr>
+                    <td>{{ loan.book.title }}</td>
+                    {% if current_user.role == 'admin' %}<td>{{ loan.user.full_name }}</td>{% endif %}
+                    <td>{{ loan.borrowed_at.strftime('%d.%m.%Y %H:%M') }}</td>
+                    <td>{{ loan.returned_at.strftime('%d.%m.%Y %H:%M') if loan.returned_at else '-' }}</td>
+                    <td>{{ 'Возвращена' if loan.status == 'returned' else 'На руках' }}</td>
+                    <td>
+                        {% if loan.status == 'borrowed' %}
+                            <form method="post" action="{{ url_for('return_book', loan_id=loan.id) }}">
+                                <button type="submit">Вернуть</button>
+                            </form>
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="6">Записи отсутствуют.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}{{ book.title }}{% endblock %}
+{% block content %}
+<section class="detail-card">
+    <div class="book-topline">
+        <span class="tag">{{ book.category }}</span>
+        <span class="stock {% if book.available_copies == 0 %}bad{% endif %}">Доступно: {{ book.available_copies }}/{{ book.total_copies }}</span>
+    </div>
+    <h1>{{ book.title }}</h1>
+    <p class="meta">Автор: {{ book.author }}</p>
+    <p class="meta">Год: {{ book.year or 'не указан' }} | ISBN: {{ book.isbn or 'нет данных' }} | Полка: {{ book.shelf or 'не указана' }}</p>
+    <p>{{ book.description or 'Описание отсутствует.' }}</p>
+    <div class="card-actions">
+        {% if current_user.is_authenticated and book.available_copies > 0 %}
+            <form method="post" action="{{ url_for('borrow_book', book_id=book.id) }}">
+                <button type="submit">Оформить выдачу</button>
+            </form>
+        {% endif %}
+        {% if current_user.is_authenticated and current_user.role == 'admin' %}
+            <a href="{{ url_for('edit_book', book_id=book.id) }}">Редактировать</a>
+            <form method="post" action="{{ url_for('delete_book', book_id=book.id) }}" onsubmit="return confirm('Удалить книгу из каталога?');">
+                <button class="danger-btn" type="submit">Удалить</button>
+            </form>
+        {% endif %}
+    </div>
+</section>
+
+<section class="table-panel">
+    <h2>Текущие активные выдачи</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Читатель</th>
+                <th>Дата выдачи</th>
+                <th>Статус</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for loan in active_loans %}
+                <tr>
+                    <td>{{ loan.user.full_name }}</td>
+                    <td>{{ loan.borrowed_at.strftime('%d.%m.%Y %H:%M') }}</td>
+                    <td>{{ loan.status }}</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="3">Активных выдач нет.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

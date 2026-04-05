@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Редактирование книги' if book else 'Добавление книги' }}{% endblock %}
+{% block content %}
+<section class="form-panel">
+    <h1>{{ 'Редактирование книги' if book else 'Добавление книги' }}</h1>
+    <form method="post" class="form-grid two-cols">
+        <label>Название
+            <input type="text" name="title" value="{{ book.title if book else '' }}" required>
+        </label>
+        <label>Автор
+            <input type="text" name="author" value="{{ book.author if book else '' }}" required>
+        </label>
+        <label>Категория
+            <input type="text" name="category" value="{{ book.category if book else '' }}" required>
+        </label>
+        <label>Год издания
+            <input type="number" name="year" value="{{ book.year if book and book.year else '' }}">
+        </label>
+        <label>ISBN
+            <input type="text" name="isbn" value="{{ book.isbn if book and book.isbn else '' }}">
+        </label>
+        <label>Полка
+            <input type="text" name="shelf" value="{{ book.shelf if book else '' }}">
+        </label>
+        <label>Всего экземпляров
+            <input type="number" min="1" name="total_copies" value="{{ book.total_copies if book else 1 }}" required>
+        </label>
+        <label>Доступно экземпляров
+            <input type="number" min="0" name="available_copies" value="{{ book.available_copies if book else 1 }}" required>
+        </label>
+        <label class="full-width">Описание
+            <textarea name="description" rows="5">{{ book.description if book else '' }}</textarea>
+        </label>
+        <div class="full-width actions-row">
+            <button type="submit">Сохранить</button>
+            <a class="secondary-link" href="{{ url_for('index') }}">Отмена</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

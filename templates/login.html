@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Вход{% endblock %}
+{% block content %}
+<section class="form-panel narrow">
+    <h1>Вход в систему</h1>
+    <form method="post" class="form-grid">
+        <label>Логин
+            <input type="text" name="username" required>
+        </label>
+        <label>Пароль
+            <input type="password" name="password" required>
+        </label>
+        <button type="submit">Войти</button>
+    </form>
+    <div class="hint-box">
+        <p><strong>Тестовые учётные записи:</strong></p>
+        <p>Администратор: admin / admin123</p>
+        <p>Читатель: reader / reader123</p>
+    </div>
+</section>
+{% endblock %}
